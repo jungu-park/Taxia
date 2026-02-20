@@ -322,7 +322,10 @@ const App: React.FC = () => {
   const [currentPage, setCurrentPage] = useState<Page>('home');
   return (
     <PayPalScriptProvider options={{
-      clientId: "ATLEyt0cKqbPoYhDuKBXFECmEPOuewjIlpR-d4_1ab6MJg3XhZgKRr-8gWpbR9Zyg4y9x-y4Bhu8nzqK"
+      clientId: "ATLEyt0cKqbPoYhDuKBXFECmEPOuewjIlpR-d4_1ab6MJg3XhZgKRr-8gWpbR9Zyg4y9x-y4Bhu8nzqK",
+      currency: "USD",
+      intent: "capture",
+      vault: false,
     }}>
       <div className="bg-background-light dark:bg-background-dark font-display text-slate-900 dark:text-slate-100 min-h-screen selection:bg-primary/30">
         <div className="relative flex min-h-screen w-full flex-col overflow-x-hidden">

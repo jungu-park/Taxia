@@ -9,12 +9,16 @@ interface PayPalDonateButtonProps {
 const PayPalDonateButton: React.FC<PayPalDonateButtonProps> = ({ amount, onSuccess }) => {
     const [{ isPending }] = usePayPalScriptReducer();
     const [showPayOptions, setShowPayOptions] = useState(false);
+    const [error, setError] = useState<string | null>(null);
 
     return (
         <div className="w-full max-w-[400px]">
             {!showPayOptions ? (
                 <button
-                    onClick={() => setShowPayOptions(true)}
+                    onClick={() => {
+                        setError(null);
+                        setShowPayOptions(true);
+                    }}
                     className="w-full flex items-center gap-4 bg-slate-800/80 hover:bg-slate-700/80 backdrop-blur-md p-5 rounded-3xl border border-slate-700 transition-all group text-left shadow-xl"
                 >
                     <div className="w-12 h-12 bg-primary rounded-2xl flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform">
@@ -39,7 +43,15 @@ const PayPalDonateButton: React.FC<PayPalDonateButtonProps> = ({ amount, onSucce
                             <span className="material-symbols-outlined text-sm">close</span>
                         </button>
                     </div>
-                    {isPending ? <div className="h-10 bg-slate-100 dark:bg-slate-700 animate-pulse rounded-xl" /> : null}
+
+                    {error && (
+                        <div className="mb-4 p-3 bg-red-50 text-red-600 text-xs rounded-xl border border-red-100 font-medium">
+                            결제 준비 중 오류가 발생했습니다. 다시 시도해주세요.
+                        </div>
+                    )}
+
+                    {isPending && <div className="h-10 bg-slate-100 dark:bg-slate-700 animate-pulse rounded-xl mb-4" />}
+
                     <PayPalButtons
                         style={{ layout: "vertical", color: "blue", shape: "pill", label: "donate" }}
                         createOrder={(_data, actions) => {
@@ -51,9 +63,14 @@ const PayPalDonateButton: React.FC<PayPalDonateButtonProps> = ({ amount, onSucce
                                             currency_code: "USD",
                                             value: amount,
                                         },
-                                        description: "BouncyHachi Systems Donation"
+                                        description: "BouncyHachi Systems Donation (Coffee)"
                                     },
                                 ],
+                                application_context: {
+                                    shipping_preference: "NO_SHIPPING",
+                                    user_action: "PAY_NOW",
+                                    brand_name: "BouncyHachi"
+                                }
                             });
                         }}
                         onApprove={(_data, actions) => {
@@ -65,7 +82,15 @@ const PayPalDonateButton: React.FC<PayPalDonateButtonProps> = ({ amount, onSucce
                             }
                             return Promise.reject("Order capture failed");
                         }}
+                        onError={(err) => {
+                            console.error("PayPal Error:", err);
+                            setError(err.toString());
+                        }}
+                        onCancel={() => {
+                            console.log("Payment cancelled");
+                        }}
                     />
+                    <p className="mt-4 text-[10px] text-center text-slate-400 font-medium">본 후원은 PayPal 보안 결제 시스템을 통해 안전하게 처리됩니다.</p>
                 </div>
             )}
         </div>
