@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
+    "deploy-to-main": "npm run build && mkdir -p ../../mywep/buuncyhachi/public/tools/tax && cp -R dist/* ../../mywep/buuncyhachi/public/tools/tax/",
     "lint": "eslint .",
     "preview": "vite preview"
   },
